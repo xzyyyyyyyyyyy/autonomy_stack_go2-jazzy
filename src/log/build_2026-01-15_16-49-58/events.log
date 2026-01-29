@@ -1,0 +1,27 @@
+[0.000000] (-) TimerEvent: {}
+[0.000378] (-) JobUnselected: {'identifier': 'boundary_handler'}
+[0.000401] (-) JobUnselected: {'identifier': 'calibrate_imu'}
+[0.000411] (-) JobUnselected: {'identifier': 'far_planner'}
+[0.000418] (-) JobUnselected: {'identifier': 'go2_h264_repub'}
+[0.000425] (-) JobUnselected: {'identifier': 'go2_sport_api'}
+[0.000431] (-) JobUnselected: {'identifier': 'goalpoint_rviz_plugin'}
+[0.000438] (-) JobUnselected: {'identifier': 'graph_decoder'}
+[0.000444] (-) JobUnselected: {'identifier': 'point_lio_unilidar'}
+[0.000450] (-) JobUnselected: {'identifier': 'ros_tcp_endpoint'}
+[0.000456] (-) JobUnselected: {'identifier': 'sensor_scan_generation'}
+[0.000463] (-) JobUnselected: {'identifier': 'teleop_rviz_plugin'}
+[0.000469] (-) JobUnselected: {'identifier': 'teleop_rviz_plugin_plus'}
+[0.000475] (-) JobUnselected: {'identifier': 'terrain_analysis'}
+[0.000481] (-) JobUnselected: {'identifier': 'terrain_analysis_ext'}
+[0.000487] (-) JobUnselected: {'identifier': 'transform_sensors'}
+[0.000493] (-) JobUnselected: {'identifier': 'unitree_api'}
+[0.000499] (-) JobUnselected: {'identifier': 'unitree_go'}
+[0.000505] (-) JobUnselected: {'identifier': 'vehicle_simulator'}
+[0.000511] (-) JobUnselected: {'identifier': 'visibility_graph_msg'}
+[0.000521] (-) JobUnselected: {'identifier': 'visualization_tools'}
+[0.000527] (-) JobUnselected: {'identifier': 'waypoint_example'}
+[0.000533] (-) JobUnselected: {'identifier': 'waypoint_rviz_plugin'}
+[0.000541] (local_planner) JobQueued: {'identifier': 'local_planner', 'dependencies': OrderedDict({'unitree_api': '/home/xzy/GO2/autonomy_stack_go2-foxy-humble/autonomy_stack_go2-foxy-humble/src/install/unitree_api', 'unitree_go': '/home/xzy/GO2/autonomy_stack_go2-foxy-humble/autonomy_stack_go2-foxy-humble/src/install/unitree_go', 'go2_sport_api': '/home/xzy/GO2/autonomy_stack_go2-foxy-humble/autonomy_stack_go2-foxy-humble/src/install/go2_sport_api'})}
+[0.000554] (local_planner) JobStarted: {'identifier': 'local_planner'}
+[0.005788] (local_planner) JobEnded: {'identifier': 'local_planner', 'rc': 1}
+[0.016045] (-) EventReactorShutdown: {}
