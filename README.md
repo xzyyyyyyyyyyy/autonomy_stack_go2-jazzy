@@ -1,16 +1,63 @@
+# autonomy_stack_go2-jazzy
+
+CMU [autonomy_stack_go2](https://github.com/jizhang-cmu/autonomy_stack_go2) 的 ROS 2 Jazzy 适配版：在 Ubuntu 24.04 + ROS 2 Jazzy 上编译运行 Unitree Go2 的定位建图、地形分析、避障和路径规划。
+
+> 状态：可用。这是「灵犀伴行」导盲机器狗项目（[guide-dog-ros2](https://github.com/xzyyyyyyyyyyy/guide-dog-ros2)）的导航底座。导航算法本身来自上游，本仓库只做 Jazzy 兼容性修改。
+
+## 相比上游的改动
+
+- **头文件**：`tf2_geometry_msgs`、`tf2_sensor_msgs`、`cv_bridge`、`message_filters` 等改用 Jazzy 的 `.hpp` 头文件。
+- **RViz 插件**：goalpoint、waypoint、teleop 等插件从 `rviz2` 依赖改为 `rviz_common`，适配新版插件接口。
+- **构建配置**：去掉旧的 `-std=c++14` 和 `rosidl_generator_dds_idl` 依赖，补充 `image_transport`，改用新的目标链接写法。
+- **Unitree 消息包**：`unitree_api`、`unitree_go` 去掉 Connext DDS IDL 生成，避免在 Jazzy 上编译失败。
+- **启动脚本**：`system_simulation.sh` 自动加载 `/opt/ros/jazzy/setup.bash` 并输出启动信息。
+
+## 快速开始（仿真）
+
+```bash
+sudo apt update
+sudo apt install libusb-dev ros-jazzy-perception-pcl ros-jazzy-sensor-msgs-py \
+  ros-jazzy-tf-transformations ros-jazzy-joy ros-jazzy-rmw-cyclonedds-cpp python3-colcon-common-extensions
+pip install transforms3d pyyaml
+
+git clone https://github.com/xzyyyyyyyyyyy/autonomy_stack_go2-jazzy.git
+cd autonomy_stack_go2-jazzy
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+./system_simulation.sh
+```
+
+运行仿真前需要下载上游提供的 Unity 环境模型，解压到 `src/base_autonomy/vehicle_simulator/mesh/unity/`，见下方原始文档。真机部署、IMU 标定和路径规划器的用法也见原始文档。
+
+## 项目结构
+
+```
+src/
+  base_autonomy/   地形分析、局部规划、路径跟随、仿真器、可视化
+  route_planner/   FAR Planner 全局路径规划
+  slam/            Point-LIO（Unitree L1 激光雷达）
+  utilities/       RViz 插件、Unitree 消息与驱动
+system_*.sh        仿真 / 真机启动脚本
+```
+
+## 致谢与许可
+
+导航栈由 CMU 的 Ji Zhang 团队开发，原始代码、文档和许可以[上游仓库](https://github.com/jizhang-cmu/autonomy_stack_go2)为准。
+
+---
+
+## 原始文档（英文）
+
+以下内容来自上游仓库，命令中的 `foxy` / `humble` 在 Jazzy 上换成 `jazzy`，仓库地址换成本仓库。
+
 The repository contains the full autonomy stack for the [Unitree Go2 platform](https://shop.unitree.com/products/unitree-go2). The system provides a navigation capability of taking a goal point and navigating Go2 autonomously to the goal point while building a map along the way. Alternatively, the system allows users to use a joystick controller to guide the navigation while the system itself is in charge of collision avoidance. The system uses only built-in sensors on Go2 - the L1 lidar and the IMU in the lidar. The system contains a SLAM module, a route planner, and a based autonomy system, where the base autonomy system further includes fundamental navigation modules for terrain traversability analysts, collision avoidance, and waypoint following. Users can run the system on the onboard computer or an external computer connected to Go2 via an Ethernet cable. Please make sure to use the **Go2 EDU version** which has SDK support.
-
-## Version Information
-
-This version has been adapted and tested for **ROS2 Jazzy**. The code has been updated to support ROS2 Jazzy while maintaining backward compatibility with ROS2 Foxy and Humble. If you are using ROS2 Foxy or Humble, please refer to the original repository or use appropriate branches.
 
 <p align="center">
   <img src="img/go2_sensors.jpg" alt="Go2 Sensors" width="40%"/>
 </p>
 
-## Simulation Setup
+### Simulation Setup
 
-### Base Autonomy
+#### Base Autonomy
 
 The system is integrated with [Unity](https://unity.com) environment models. For simulation, the repository has been tested in Ubuntu 22.04 with [ROS2 Foxy](https://docs.ros.org/en/foxy/Installation.html), Ubuntu 22.04 with [ROS2 Humble](https://docs.ros.org/en/humble/Installation.html), and Ubuntu 24.04 with [ROS2 Jazzy](https://docs.ros.org/en/jazzy/Installation.html). Install dependencies with the command lines below.
 
@@ -87,7 +134,7 @@ source install/setup.sh
 ros2 launch waypoint_example waypoint_example.launch
 ```
 
-### Route Planner
+#### Route Planner
 
 To launch the system with route planner, use the command line below.
 ```
@@ -99,9 +146,9 @@ Users can send a goal point with the 'Goalpoint' button in RVIZ. The vehicle wil
   <img src="img/rviz_full_with_route_planner.jpg" alt="RVIZ with Route Planner" width="80%"/>
 </p>
 
-## Real-robot Setup
+### Real-robot Setup
 
-### Hardware
+#### Hardware
 
 We set up a quick and easy communication module on Go2 with a wireless HDMI transmitter and a pair of wireless keyboard and mouse. The communication module is attached to the back of Go2 and plugged into the onboard computer at the USB-C port. The signals are transmitted to a control station with a monitor. This setup allows us to work with Go2 similar to a desktop computer - the computer walks around in the environment and communicates with the control station wirelessly. Please see the images below for detailed information about the hardware setup.
 
@@ -126,9 +173,9 @@ Below is a list of the hardware items with an overall price of about $300 (not i
 - [HDMI cable](https://www.amazon.com/dp/B08B36C6T6) <br>
 - [Dual lock tape](https://www.amazon.com/Industrial-Reclosable-Boats-Cars-Drones-Indoor-Outdoor-Waterproof/dp/B09FYBZ4Z1) (For attaching the wireless HDMI transmitter and USB-C hub on Go2)
 
-### System Setup
+#### System Setup
 
-#### 1) On Onboard Computer
+##### 1) On Onboard Computer
 
 The onboard computer is pre-installed with Ubuntu 20.04 and ROS2 Foxy. Install dependencies using the command lines below.
 ```
@@ -147,7 +194,7 @@ cd autonomy_stack_go2
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 ```
 
-#### 2) On External Computer
+##### 2) On External Computer
 
 If using an external computer to run the system, it's recommended the computer runs Ubuntu 20.04 with ROS2 Foxy. Install dependencies and [follow instructions on the Unitree website]((https://support.unitree.com/home/en/developer/ROS2_service)) to set up DDS with cyclonedds. Note that the ROS2 environment **should not be sourced** when compiling cyclonedds.
 ```
@@ -157,7 +204,7 @@ pip install transforms3d pyyaml
 ```
 Connect the external computer to the Ethernet port pointing backward on Go2. Set the computer IP to 192.168.123.100, with netmask 255.255.255.0 and gateway 192.168.123.1 (tested and recommended). Then, **source the 'unitree_ros2_setup.sh' script** as mentioned in the Unitree instructions and use `ros2 topic list` to check if the DDS setup is correct. Note that the same script needs to be sourced in the terminal that launches the IMU calibration and the system in sections below. Next, clone and compile the repository in the same way as the onboard computer. Make sure the DDS setup is complete before compiling.
 
-### IMU Calibration
+#### IMU Calibration
 
 The IMU inside the L1 lidar needs to be calibrated. This needs to be done once on every Go2. Power on Go2 and let it stand up. In a terminal, go to the repository folder and use the command lines below to source the ROS workspace and launch calibration. Let Go2 step for 2 seconds, stand for 10 seconds, and then spin for 20 seconds. After completion of the calibration, the result is saved to an 'imu_calib_data.yaml' file on the desktop. The file will be loaded into the system at the system startup. Please do not change the file name or directory. If using an external computer, **source the 'unitree_ros2_setup.sh' script** first as mentioned in the Unitree instructions. 
 ```
@@ -171,7 +218,7 @@ ros2 run calibrate_imu calibrate_imu
   <img src="img/imu_calibration.gif" alt="IMU Calibration" width="40%"/>
 </p>
 
-### System Usage
+#### System Usage
 
 In a terminal, go to the repository folder and use the command line below to launch the system. This launches the SLAM module and the base autonomy system. If using an external computer, **source the 'unitree_ros2_setup.sh' script** first as mentioned in the Unitree instructions.
 ```
@@ -199,7 +246,7 @@ ros2 bag play bagfile_name.db3
   <img src="img/collision_avoidance.gif" alt="Collision Avoidance" width="80%"/>
 </p>
 
-## Notes
+### Notes
 - This version has been adapted for ROS2 Jazzy. It has been tested on Ubuntu 24.04 with ROS2 Jazzy and should be compatible with ROS2 Foxy and Humble as well.
 - The onboard computer is installed with Ubuntu 20.04. The password is ‘123’. After logging into the onboard computer, open a terminal, and you are asked to choose between ROS1 Noetic and ROS2 Foxy. Press ‘1’ to choose ROS2 Foxy to use the system.
 
@@ -219,15 +266,15 @@ ros2 bag play bagfile_name.db3
 
 - In simulation, the bridge between Unity and the system is not completely stable. At the system launch, if you see an error regarding 'ros_tcp_endpoint', simply try for a second time.
 
-## Main Contributors
+### Main Contributors
 
 [Guofei Chen](https://gfchen01.cc), [Botao He](https://github.com/Bottle101), [Guanya Shi](https://www.gshi.me), and [Ji Zhang](https://frc.ri.cmu.edu/~zhangji)
 
-## Credits
+### Credits
 
 [point_lio_unilidar](https://github.com/unitreerobotics/point_lio_unilidar), [Unitree ROS2 drive](https://github.com/unitreerobotics/unitree_ros2), and [ROS-TCP-Endpoint](https://github.com/Unity-Technologies/ROS-TCP-Endpoint) packages are from open-source releases.
 
-## Relevant Links
+### Relevant Links
 
 The SLAM module is based on [Point-LIO](https://github.com/hku-mars/Point-LIO).
 
